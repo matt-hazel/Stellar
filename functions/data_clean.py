@@ -8,7 +8,9 @@ import astropy.time as ap
 
 
 # clean and sort data
-def clean_df(df):
+def clean_data():
+    df = pd.read_csv("data/star_classification.csv")
+    
     df = df.drop_duplicates()
     df = df.dropna()
     
@@ -42,9 +44,5 @@ def clean_df(df):
     df["is_wy"] = (df["g_r"] >= 0.2) & (df["g_r"] < 0.4)
     df["is_yellow"] = (df["g_r"] >= 0.4) & (df["g_r"] < 0.7)
         
-    return df
 
-
-#export 
-def export_df(df):
     df.to_csv(r"data/cleaned_data.xlsx", index=False)
