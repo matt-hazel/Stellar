@@ -13,6 +13,7 @@ def clean_data():
     
     df = df.drop_duplicates()
     df = df.dropna()
+    df = df[df["u"].between(0, 50) & df["g"].between(0, 50) & df["r"].between(0, 50) & df["i"].between(0, 50)]
     
     cols = ["obj_ID", "u", "g", "r", "i", "z", "MJD"]
     
@@ -45,4 +46,9 @@ def clean_data():
     df["is_yellow"] = (df["g_r"] >= 0.4) & (df["g_r"] < 0.7)
         
 
-    df.to_csv(r"data/cleaned_data.xlsx", index=False)
+    df.to_csv(r"data/cleaned_data.csv", index=False)
+
+
+
+if __name__ == "__main__":
+    clean_data()
