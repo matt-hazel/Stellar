@@ -12,7 +12,7 @@ def clean_data():
     df = pd.read_csv("data/star_classification.csv")
     
     df = df.drop_duplicates()
-    df = df.dropna()
+    
     df = df[df["u"].between(0, 50) & df["g"].between(0, 50) & df["r"].between(0, 50) & df["i"].between(0, 50)]
     
     cols = ["obj_ID", "u", "g", "r", "i", "z", "MJD"]
@@ -26,24 +26,16 @@ def clean_data():
     df["date"] = ap.Time(df["MJD"], format="mjd").to_datetime()
     
     df["g_r"] = df["g"] - df["r"] # baseline for visible star colors
-    df["u_g"] = df["u"] - df["g"] # best for distingushing hot stars 
-    df["r_i"] = df["r"] - df["i"] # part 1 for cool orange and red stars
-    df["i_z"] = df["i"] - df["z"] # part 2
+
+    star = df["class"] == "STAR"
     
-    # Orange/Red or Blue/White/Yellow
-    df["is_OR"] = df["g_r"] > 0.7
-    df["is_BWY"] = df["g_r"] <= 0.7
-    
-    # orange or red
-    df["is_orange"] = (df["g_r"] > 0.7) & (df["g_r"] <= 1.3)
-    df["is_red"] = df["g_r"] > 1.3
-    
-    # blue or white or yellow
-    df["is_blue"] = df["g_r"] < -0.25
-    df["is_bw"] = (df["g_r"] >= -0.25) & (df["g_r"] < -0.1)
-    df["is_white"] = (df["g_r"] >= -0.1) & (df["g_r"] < 0.2)
-    df["is_wy"] = (df["g_r"] >= 0.2) & (df["g_r"] < 0.4)
-    df["is_yellow"] = (df["g_r"] >= 0.4) & (df["g_r"] < 0.7)
+    df["star_color"] = "N/A"
+    df.loc[star, "star_color"] = pd.cut(
+        df.loc[star, "g_r"],
+        bins=[-np.inf, -0.25, -0.1, 0.2, 0.4, 0.7, 1.3, np.inf],
+        labels=["blue", "blue-white", "white", "white-yellow", "yellow", "orange", "red"],
+        right=False,
+    ).astype(str)
         
 
     df.to_csv(r"data/cleaned_data.csv", index=False)
